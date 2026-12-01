@@ -1,0 +1,53 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "hashpay",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-06-14",
+  "compatibility_flags": ["nodejs_compat"],
+  "assets": {
+    "binding": "ASSETS",
+    "directory": "./dist",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/*", "!/assets/*"]
+  },
+  "observability": {
+    "enabled": true
+  },
+  "dev": {
+    "port": 8787
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "hashpay",
+      "migrations_dir": "src/server/db/d1/migrations","database_id": "0166d0fe-334b-4159-a3b6-82311e52c412"
+    }
+  ],
+  "queues": {
+    "producers": [
+      {
+        "binding": "QUEUE_NOTIFY",
+        "queue": "hashpay-notify"
+      }
+    ],
+    "consumers": [
+      {
+        "queue": "hashpay-notify",
+        "max_batch_size": 10
+      }
+    ]
+  },
+  "ratelimits": [
+    {
+      "name": "RATE_LIMIT",
+      "namespace_id": "1001",
+      "simple": {
+        "limit": 8,
+        "period": 10
+      }
+    }
+  ],
+  "triggers": {
+    "crons": ["* * * * *"]
+  }
+}
